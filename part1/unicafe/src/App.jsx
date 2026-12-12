@@ -1,56 +1,58 @@
-const Header = ({ course }) => {
-  return <h1>{course.name}</h1>
+import { useState } from 'react'
+
+const Button = ({ onClick, text }) => {
+  return <button onClick={onClick}>{text}</button>
 }
 
-  const Part = ({ part }) => {
-    return (
-      <p>
-        {part.name} {part.exercises}
-      </p>
-    )
+const StatisticLine = ({ text, value }) => {
+  return (
+    <tr>
+      <td>{text}</td>
+      <td>{value}</td>
+    </tr>
+  )
+}
+
+const Statistics = ({ good, neutral, bad }) => {
+  const all = good + neutral + bad
+
+  if (all === 0) {
+    return <p>No feedback given</p>
   }
 
-    const Content = ({ parts }) => {
-      return (
-        <div>
-          {parts.map((part) => (
-            <Part key={part.name} part={part} />
-          ))}
-        </div>
-      )
-    }
+  const average = (good - bad) / all
+  const positive = (good / all) * 100
 
-      const Total = ({ parts }) => {
-        const total = parts.reduce((sum, part) => sum + part.exercises, 0)
-        return <p>Number of exercises {total}</p>
-      }
+  return (
+    <table>
+      <tbody>
+        <StatisticLine text="good" value={good} />
+        <StatisticLine text="neutral" value={neutral} />
+        <StatisticLine text="bad" value={bad} />
+        <StatisticLine text="all" value={all} />
+        <StatisticLine text="average" value={average} />
+        <StatisticLine text="positive" value={`${positive} %`} />
+      </tbody>
+    </table>
+  )
+}
 
-      const App = () => {
-        const course = {
-          name: 'Half Stack application development',
-          parts: [
-            {
-              name: 'Fundamentals of React',
-              exercises: 10,
-            },
-            {
-              name: 'Using props to pass data',
-              exercises: 7,
-            },
-            {
-              name: 'State of a component',
-              exercises: 14,
-            },
-          ],
-        }
+const App = () => {
+  const [good, setGood] = useState(0)
+  const [neutral, setNeutral] = useState(0)
+  const [bad, setBad] = useState(0)
 
-        return (
-          <div>
-            <Header course={course} />
-            <Content parts={course.parts} />
-            <Total parts={course.parts} />
-          </div>
-        )
-      }
+  return (
+    <div>
+      <h1>give feedback</h1>
+      <Button onClick={() => setGood((prev) => prev + 1)} text="good" />
+      <Button onClick={() => setNeutral((prev) => prev + 1)} text="neutral" />
+      <Button onClick={() => setBad((prev) => prev + 1)} text="bad" />
 
-      export default App
+      <h1>statistics</h1>
+      <Statistics good={good} neutral={neutral} bad={bad} />
+    </div>
+  )
+}
+
+export default App
